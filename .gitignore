@@ -1,0 +1,15 @@
+results/
+*.bam
+*.bai
+*.bw
+*.bigwig
+*.bed.gz
+*.fastq.gz
+*.fq.gz
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+config/config.yaml
+*.tmp
+*.temp

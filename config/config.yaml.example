@@ -1,0 +1,95 @@
+# =============================================================================
+# ATAC-seq TOBIAS Footprinting Pipeline Configuration
+# =============================================================================
+# Copy this to config.yaml and edit with your paths.
+
+# -- Project ------------------------------------------------------------------
+project_name: "my_atacseq_project"
+output_dir: "results"
+threads: 8
+
+# -- Genome Reference ---------------------------------------------------------
+genome:
+  assembly: "mm39"
+  fasta: "/path/to/genome.fa"
+  chrom_sizes: "/path/to/mm39.chrom.sizes"
+  gtf: "/path/to/genes.gtf"
+  blacklist: ""   # Optional ENCODE blacklist BED
+  standard_chroms: "chr1,chr2,chr3,chr4,chr5,chr6,chr7,chr8,chr9,chr10,chr11,chr12,chr13,chr14,chr15,chr16,chr17,chr18,chr19,chrX,chrY"
+
+# -- Samples ------------------------------------------------------------------
+samples: "config/samples.tsv"
+# TSV columns: sample_id, condition, fastq_r1, fastq_r2
+# For single-end data, leave fastq_r2 empty.
+
+# -- Alignment ----------------------------------------------------------------
+alignment:
+  index: "/path/to/bowtie2_index/genome"
+  # ATAC-seq-specific: allow discordant/mixed for better sensitivity
+  extra_args: "--very-sensitive -X 2000 --no-mixed --no-discordant"
+  threads: 8
+
+# -- BAM Processing -----------------------------------------------------------
+filtering:
+  mapq_threshold: 20
+  remove_duplicates: true
+  remove_mitochondrial: true
+  remove_unplaced: true
+  # Tn5 transposase offset correction
+  tn5_shift: true           # Apply +4/-5 bp offset
+  # Fragment size filtering for NFR (nucleosome-free regions)
+  min_fragment_size: 0
+  max_fragment_size: 150     # Set to 0 to disable; 150 = NFR only
+  # Alternatively, keep all fragments and let TOBIAS handle it
+  keep_all_fragments: false
+
+# -- Peak Calling (MACS2) ----------------------------------------------------
+# Either provide pre-called peaks OR let the pipeline call them
+peaks:
+  # If you already have a consensus peak file, set it here:
+  peak_file: ""   # e.g., "/path/to/consensus_peaks.bed"
+  # MACS2 parameters (used only if peak_file is empty):
+  macs2:
+    genome_size: "mm"          # "mm" for mouse, "hs" for human
+    qvalue: 0.05
+    nomodel: true
+    shift: -100
+    extsize: 200
+    keep_dup: "all"
+    broad: false
+
+# -- TOBIAS -------------------------------------------------------------------
+tobias:
+  atacorrect:
+    # Number of genomic regions to split processing into (lower = more memory)
+    split: 10
+    extra_args: ""
+  scorebigwig:
+    extra_args: ""
+  bindetect:
+    # Path to JASPAR motif database (PFM or MEME format)
+    motif_db: "/path/to/JASPAR2022_CORE_vertebrates.pfm"
+    # Conditions to compare: derived from sample sheet 'condition' column
+    # BINDetect will find all unique conditions automatically
+    extra_args: ""
+    # Score threshold for bound/unbound classification
+    bound_threshold: 0.5
+
+# -- Comparisons (for differential footprinting) ------------------------------
+# Define condition pairs for BINDetect differential analysis
+comparisons:
+  - name: "TAK981_vs_DMSO"
+    condition_1: "TAK981"
+    condition_2: "DMSO"
+
+# -- Motif Analysis (HOMER, optional) ----------------------------------------
+motif_analysis:
+  enabled: true
+  size: "200"              # Region size around footprint center
+  motif_db: "vertebrates"  # HOMER motif database
+
+# -- QC -----------------------------------------------------------------------
+qc:
+  tss_enrichment: true       # Compute TSS enrichment score
+  fragment_size_plot: true   # Plot fragment size distribution
+  frip: true                 # Fraction of reads in peaks

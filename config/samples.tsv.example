@@ -1,0 +1,5 @@
+sample_id	condition	fastq_r1	fastq_r2
+M408_DMSO	DMSO	/path/to/M408_DMSO_R1.fastq.gz	/path/to/M408_DMSO_R2.fastq.gz
+M408_TAK	TAK981	/path/to/M408_TAK_R1.fastq.gz	/path/to/M408_TAK_R2.fastq.gz
+M1196_DMSO	DMSO	/path/to/M1196_DMSO_R1.fastq.gz	/path/to/M1196_DMSO_R2.fastq.gz
+M1196_TAK	TAK981	/path/to/M1196_TAK_R1.fastq.gz	/path/to/M1196_TAK_R2.fastq.gz
